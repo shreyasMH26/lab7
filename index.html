@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 7: Git Tags and Releases | Shreyas MH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080f12;
+      --card-bg: #0f1a20;
+      --card-border: #1b2e38;
+      --accent: #10b981;
+      --accent-soft: #34d399;
+      --accent-glow: rgba(16, 185, 129, 0.22);
+      --text: #f3f4f6;
+      --text-muted: #94a3b8;
+      --code-bg: #03070a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      line-height: 1.6;
+      padding: 2rem 1rem;
+      min-height: 100vh;
+    }
+    .container { max-width: 1000px; margin: 0 auto; }
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 0.9rem;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--accent-soft);
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    h1 {
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(135deg, #ffffff 40%, #6ee7b7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .student-tag {
+      margin-top: 1.25rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+      color: #94a3b8;
+      background: #16242c;
+      padding: 0.4rem 1.2rem;
+      border-radius: 8px;
+      border: 1px solid #263d4a;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .card:hover {
+      border-color: rgba(16, 185, 129, 0.45);
+      box-shadow: 0 10px 30px var(--accent-glow);
+    }
+    .card h2 {
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: #fff;
+    }
+    .terminal-box {
+      background: var(--code-bg);
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 1.25rem;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.86rem;
+      overflow-x: auto;
+      margin: 1rem 0;
+      line-height: 1.55;
+    }
+    .term-prompt { color: #34d399; }
+    .term-cmd { color: #f3f4f6; font-weight: 600; }
+    .term-out { color: #94a3b8; }
+    .term-tag { color: #fbbf24; font-weight: 700; }
+    .term-success { color: #34d399; }
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fbbf24;
+      padding: 0.35rem 0.8rem;
+      border-radius: 9999px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #16242c;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85rem;
+      border: 1px solid #263d4a;
+    }
+    .diff-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+    .diff-table th, .diff-table td {
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--card-border);
+      text-align: left;
+    }
+    .diff-table th { background: #16242c; color: #6ee7b7; }
+    .viva-box {
+      background: linear-gradient(180deg, rgba(22, 36, 44, 0.7) 0%, rgba(12, 20, 26, 0.9) 100%);
+      border: 1px solid #263d4a;
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-top: 1rem;
+    }
+    .viva-q { font-weight: 700; color: #6ee7b7; margin-bottom: 0.5rem; }
+    .viva-a { color: #cbd5e1; font-size: 0.92rem; }
+    footer {
+      text-align: center;
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    footer a { color: var(--accent-soft); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    code { font-family: 'Fira Code', monospace; color: #6ee7b7; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Experiment 7 • GitHub Pages</div>
+      <h1>Git Tags and Releases</h1>
+      <p class="subtitle">Creating permanent release bookmarks in repository history using lightweight Git tags and pushing tags explicitly to GitHub.</p>
+      <div class="student-tag">
+        <span>Student: <strong>Shreyas MH</strong></span>
+        <span>•</span>
+        <span>Repository: <a href="https://github.com/shreyasMH26/lab7" target="_blank" style="color: #34d399;">shreyasMH26/lab7</a></span>
+        <span>•</span>
+        <span class="tag-pill">🏷️ v1.0</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>🛠️ Procedure Executed</h2>
+        <div class="terminal-box">
+          <span class="term-prompt">shreyas@macbook lab7 %</span> <span class="term-cmd">git init &amp;&amp; git branch -M main</span><br>
+          <span class="term-prompt">shreyas@macbook lab7 %</span> <span class="term-cmd">echo "Version 1.0 ready for release" &gt; release_notes.txt</span><br>
+          <span class="term-prompt">shreyas@macbook lab7 %</span> <span class="term-cmd">git add . &amp;&amp; git commit -m "Prepare initial release"</span><br>
+          <span class="term-out">[main (root-commit) 17fb47b] Prepare initial release</span><br><br>
+          <span class="term-prompt">shreyas@macbook lab7 %</span> <span class="term-cmd">git tag v1.0</span><br>
+          <span class="term-prompt">shreyas@macbook lab7 %</span> <span class="term-cmd">git tag</span><br>
+          <span class="term-tag">v1.0</span><br><br>
+          <span class="term-prompt">shreyas@macbook lab7 %</span> <span class="term-cmd">git log --oneline --decorate</span><br>
+          <span class="term-out">17fb47b (HEAD -&gt; main, <span class="term-tag">tag: v1.0</span>) Prepare initial release</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📁 Release Artifact &amp; Explicit Tag Push</h2>
+        <div class="file-chip">📄 release_notes.txt</div>
+        <div class="terminal-box">Version 1.0 ready for release</div>
+
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 1rem;">Pushing <code>main</code> does <em>not</em> automatically push tags; tags require explicit pushing:</p>
+        <div class="terminal-box">
+          <span class="term-prompt">shreyas@macbook lab7 %</span> <span class="term-cmd">git push -u origin main</span><br>
+          <span class="term-out">* [new branch] main -&gt; main</span><br>
+          <span class="term-prompt">shreyas@macbook lab7 %</span> <span class="term-cmd">git ls-remote --tags origin</span><br>
+          <span class="term-out">Total 0</span><br>
+          <span class="term-prompt">shreyas@macbook lab7 %</span> <span class="term-cmd">git push origin v1.0</span><br>
+          <span class="term-success">* [new tag] v1.0 -&gt; v1.0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 2.5rem;">
+      <h2>⚖️ Lightweight vs. Annotated Tags</h2>
+      <table class="diff-table">
+        <thead>
+          <tr>
+            <th>Tag Type</th>
+            <th>Command</th>
+            <th>Stored Data</th>
+            <th>Recommended Use Case</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Lightweight Tag</strong></td>
+            <td><code>git tag v1.0</code></td>
+            <td>Only a pointer directly to a commit hash</td>
+            <td>Private or quick temporary local bookmarks</td>
+          </tr>
+          <tr>
+            <td><strong>Annotated Tag</strong></td>
+            <td><code>git tag -a v1.0 -m "Release v1.0"</code></td>
+            <td>Full Git object with tagger name, email, date, message, &amp; checksum</td>
+            <td>Public software releases &amp; team milestones</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>💡 Viva Concepts &amp; Answers</h2>
+      <div class="viva-box">
+        <div class="viva-q">❓ Why didn't <code>git push -u origin main</code> upload the <code>v1.0</code> tag?</div>
+        <div class="viva-a">By default, <code>git push</code> only transfers branch refs under <code>refs/heads/</code>. Tags live under <code>refs/tags/</code> and must be pushed explicitly with <code>git push origin &lt;tagname&gt;</code> or <code>git push --tags</code>.</div>
+      </div>
+      <div class="viva-box">
+        <div class="viva-q">❓ How is a tag different from a branch?</div>
+        <div class="viva-a">A branch pointer moves forward automatically with each new commit, whereas a tag is an immutable bookmark fixed to a specific commit snapshot (e.g., commit <code>17fb47b</code>).</div>
+      </div>
+    </div>
+
+    <footer>
+      <p>Laboratory Work Hosted on GitHub Pages • <a href="https://github.com/shreyasMH26/lab7" target="_blank">View GitHub Repository</a> • <a href="https://github.com/shreyasMH26/lab7/tags" target="_blank">View Release Tag v1.0</a> • BCS308C</p>
+    </footer>
+  </div>
+</body>
+</html>
